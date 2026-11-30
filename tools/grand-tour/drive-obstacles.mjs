@@ -3,7 +3,7 @@ import { launch } from './runner.mjs'
 import fs from 'node:fs'
 const { path, gateIdx, clear, res: RES, half, N } = JSON.parse(fs.readFileSync('path.json'))
 const opts = { look: Number(process.argv[2] || 7), gain: Number(process.argv[3] || 2.2), boostAngle: Number(process.argv[4] || 0.35), corners: !process.env.NOCORNERS, maxf: Number(process.env.MAXF || 21600), trace: process.env.TRACE ? process.env.TRACE.split(',').map(Number) : null }
-const { newGame, close, errors } = await launch({ root: '/home/claude/src/folio-2025/dist' })
+const { newGame, close, errors } = await launch({ root: process.env.FOLIO_DIST || new URL('../../../folio-2025/dist', import.meta.url).pathname })
 const page = await newGame('tas&skip&course=tour')
 const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =>
 {
@@ -30,8 +30,8 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
     }
     // zones d'obstacles mobiles : recherche du meilleur moment de passage (essais avec savestates)
     const zones = [
-        { name: 'murs', s0: 34, s1: 62, walls: O.walls, modes: [ 'react', 'L', 'R', 'C' ], waits: 120, waitStep: 6 },
-        ...O.bars.map((bar) => ({ name: 'barre ' + bar.s, s0: bar.s - 13, s1: bar.s > 250 ? 286 : bar.s + 9, bars: [ bar ], modes: [ 'L', 'R' ], waits: 160, waitStep: 4 })),
+        { name: 'murs', s0: O.walls[0].s - 8, s1: O.walls[O.walls.length - 1].s + 6, walls: O.walls, modes: [ 'react', 'L', 'R', 'C' ], waits: 120, waitStep: 6 },
+        ...O.bars.map((bar) => ({ name: 'barre ' + bar.s, s0: bar.s - 13, s1: bar === O.bars[O.bars.length - 1] ? O.lengths[O.lengths.length - 1] - 10 : bar.s + 9, bars: [ bar ], modes: [ 'L', 'R' ], waits: 160, waitStep: 4 })),
     ]
     const offsetFor = (zone, mode, sCar) =>
     {
@@ -71,7 +71,7 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
         }
         const gate = c.checkpoints.target
         const gateDistance = gate ? Math.hypot(gate.center.x - px, gate.center.y - pz) : Infinity
-        if(gate && gateDistance < 10) { tx = gate.center.x; tz = gate.center.y }
+        if(gate && gateDistance < 10 && v.position.y < 2.6) { tx = gate.center.x; tz = gate.center.y }
         // zone d'obstacle : on vise l'axe de l'île décalé
         if(override)
         {
