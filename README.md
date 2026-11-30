@@ -53,6 +53,7 @@ Circuit 0 → 7 → *sortie* → Bowling → Accueil → Toilettes → Succès �
 
 ![Obstacles](docs/grand-tour-obstacles.png)
 
+- **Correctif 1.6.2** : la route de l'île a exactement la couleur de la route du circuit. Elle utilise le même matériau, sans copie, avec des faces tournées vers le haut ; avant, l'éclairage la voyait par en dessous et l'assombrissait. Les vibreurs blancs ne virent plus au rose.
 - **Correctifs 1.6.1** :
   - les rampes du circuit restent solides pendant le Grand tour : leur collider est conservé, même quand l'objet n'a pas de visuel à cet endroit ;
   - aucun élément de décor n'est conservé sur la piste de l'île ni à ses jonctions avec le circuit.
