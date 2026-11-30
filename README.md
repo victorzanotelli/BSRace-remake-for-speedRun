@@ -51,10 +51,15 @@ Circuit 0 → 7 → *sortie* → **viaduc** → Bowling → Accueil → Toilette
 
 ![Viaduc](docs/grand-tour-viaduc.png)
 
+- **Retouches 1.7.1** (retours des testeurs) :
+  - entrée du viaduc plus progressive, barrières raccordées sans marche ;
+  - pendant le Grand tour, le circuit est **fermé par une barrière** après l'ouverture de sortie et avant l'ouverture d'entrée : plus de raccourci par la route du circuit ;
+  - barrières de l'île : collision lissée (la voiture glisse le long au lieu de buter sur les jonctions) ;
+  - touches : les touches d'origine du jeu (flèches, Maj…) restent actives en plus des touches choisies, sauf si on les donne à une autre action.
 - **Piste de l'île** identique au circuit de base (depuis 1.6.0) : même asphalte, mêmes glissières (poteaux et lisse), vibreurs rouges et blancs dans les virages, trottoir en dalles.
 - **Obstacles sur l'île** (depuis 1.6.0), dans l'ordre :
   - **dos-d'âne** : 3 bosses avant les Coulisses (les 4 du début ont disparu avec le viaduc) ;
-  - **murs oscillants** : 3 blocs qui glissent d'un bord à l'autre, comme la chicane du circuit, avant l'Accueil ;
+  - **murs oscillants** : 3 blocs qui glissent de part et d'autre de l'axe, avant l'Accueil ; depuis 1.7.1 il reste toujours au moins 2,6 m entre un mur et la barrière (on ne peut plus s'y faire coincer) ;
   - **rétrécissements** : la piste se resserre à 5,8 m, avant l'Accueil et avant la Carrière ;
   - **tremplin** avant les Succès : un muret de 60 cm le suit, il faut arriver assez vite pour passer par-dessus ;
   - **barres tournantes** : un bras de 9,6 m qui tourne autour d'un poteau, avant l'Autel et avant le Cookie ; on passe d'un côté ou de l'autre du poteau, quand le bras est dans l'axe.
@@ -74,8 +79,8 @@ Circuit 0 → 7 → *sortie* → **viaduc** → Bowling → Accueil → Toilette
 - Le compteur affiche `portes franchies / 20` et, dans l'éditeur, le nom de la prochaine porte.
 - En eau profonde, la voiture est replacée devant la dernière porte franchie.
 - Le classement en ligne et le succès « circuit rapide » restent réservés au Circuit.
-- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:21.483**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
-- Les movies du Grand tour des versions 1.3 à 1.6.2 (anciens tracés) ne se rejouent plus : l'éditeur prévient à l'ouverture.
+- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:18.350**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
+- Les movies du Grand tour des versions 1.3 à 1.7.0 (anciens tracés) ne se rejouent plus : l'éditeur prévient à l'ouverture.
 
 ## L'éditeur TAS
 
@@ -143,7 +148,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ```
 
 - `course` : `"circuit"` ou `"tour"` (absent = circuit, pour les anciens movies).
-- `track` : version du tracé du Grand tour (`6` = viaduc, depuis 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
+- `track` : version du tracé du Grand tour (`7` = depuis 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
 - Version 2 : l'entrée 0 est celle de l'image du départ. Les movies en version 1 (éditeur 1.1.0) restent lisibles : une image neutre est ajoutée au début à l'ouverture, pour garder le même timing.
 - `gaz` : -1 à 1.
 - `direction` : -1 à 1 ; **+1 = gauche**, -1 = droite (convention du jeu).
