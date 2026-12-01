@@ -37,32 +37,31 @@ La course d'origine : 8 portes, 1 tour, sur la route du circuit avec ses barriè
 ### Grand tour (tracé B, depuis 1.5.0)
 Un tour complet du **circuit, avec ses barrières** (portes 0 à 7). Juste après la porte 7, une **ouverture dans la barrière** mène à une **piste de l'île bordée de barrières**, avec route et vibreurs, qui passe par une porte par zone. Une seconde ouverture, juste avant la ligne, ramène sur le circuit pour l'arrivée :
 
-Circuit 0 → 7 → *sortie* → **viaduc** → Bowling → Accueil → Toilettes → Succès → Autel → Coulisses → Social → Carrière → Projets → Labo → Cookie → *entrée* → **arrivée sur la ligne de départ**.
+Circuit 0 → 7 → *sortie* → Bowling → Accueil → Toilettes → Succès → Autel → Coulisses → Social → Carrière → Projets → **parcours aérien** (Envol → Saut → Falaise → Plongeon) → **arrivée sur la ligne de départ**.
 
 ![Tracé B](docs/grand-tour-trace-b.png)
 
-- **Viaduc** (depuis 1.7.0), juste après la sortie du circuit :
-  1. la piste monte au sud de l'île jusqu'à 4,5 m ;
-  2. elle passe sur un **pont au-dessus de la ligne droite du Bowling** ;
-  3. elle redescend vers l'ouest et une **épingle** la ramène au sol, sur la ligne droite du Bowling ;
-  4. on repasse ensuite **sous le pont**.
+- **Parcours aérien** (depuis 1.8.0, remplace le viaduc de la 1.7) : après les Projets, la piste s'envole pour 345 m de montagnes russes, de 4 à 10,5 m de haut :
+  1. **Envol** : montée vers le sud et pont au-dessus de la ligne droite du Bowling ;
+  2. grande courbe relevée vers l'est au-dessus de la côte sud, puis le **saut** : un trou de 5 m dans le tablier, à franchir avec de l'élan (boost conseillé) ;
+  3. **Falaise** : remontée jusqu'à 10,5 m le long de la côte est, virage relevé vers l'ouest au-dessus de l'Autel ;
+  4. **Plongeon** : traversée de l'île au-dessus de la piste, descente et virage relevé qui pose la voiture sur la ligne droite d'arrivée du circuit.
 
-  Le tablier est porté par des piliers et bordé de barrières hautes, donc on ne peut pas tomber. Quand la voiture passe dessous, la partie du pont au-dessus d'elle est masquée, sinon la caméra ne la verrait plus. Une porte de l'île ne compte pas si on passe au-dessus d'elle, sur le viaduc.
+  Les grands virages sont **relevés** (bord extérieur jusqu'à 1,1 m plus haut). Les barrières du parcours aérien sont hautes : on ne tombe que dans le trou du saut, et toute chute renvoie à la dernière porte. Les portes du parcours aérien ne comptent qu'à leur hauteur (pas en passant dessous), et quand la voiture passe sous un pont, la partie du pont au-dessus d'elle est masquée pour la caméra.
 
-![Viaduc](docs/grand-tour-viaduc.png)
+![Parcours aérien](docs/grand-tour-aerien.png)
 
 - **Retouches 1.7.1** (retours des testeurs) :
-  - entrée du viaduc plus progressive, barrières raccordées sans marche ;
-  - pendant le Grand tour, le circuit est **fermé par une barrière** après l'ouverture de sortie et avant l'ouverture d'entrée : plus de raccourci par la route du circuit ;
-  - barrières de l'île : collision lissée (la voiture glisse le long au lieu de buter sur les jonctions) ;
-  - touches : les touches d'origine du jeu (flèches, Maj…) restent actives en plus des touches choisies, sauf si on les donne à une autre action.
+  - pendant le Grand tour, le circuit est **fermé par une barrière** après l'ouverture de sortie et sur la diagonale avant la ligne droite d'arrivée : plus de raccourci par la route du circuit ;
+  - murs oscillants moins amples, touches d'origine (flèches, Maj…) toujours actives.
+- **Correctif 1.8.0** : la collision « lissée » des barrières de l'île ajoutée en 1.7.1 (`FIX_INTERNAL_EDGES`) les rendait **traversables** à vitesse : retirée. Test : 96 lancers contre les barrières (sol et parcours aérien, 3 angles, 10 et 20 m/s), aucune traversée.
 - **Piste de l'île** identique au circuit de base (depuis 1.6.0) : même asphalte, mêmes glissières (poteaux et lisse), vibreurs rouges et blancs dans les virages, trottoir en dalles.
 - **Obstacles sur l'île** (depuis 1.6.0), dans l'ordre :
-  - **dos-d'âne** : 3 bosses avant les Coulisses (les 4 du début ont disparu avec le viaduc) ;
+  - **dos-d'âne** : 4 bosses juste après la sortie du circuit, 3 autres avant les Coulisses ;
   - **murs oscillants** : 3 blocs qui glissent de part et d'autre de l'axe, avant l'Accueil ; depuis 1.7.1 il reste toujours au moins 2,6 m entre un mur et la barrière (on ne peut plus s'y faire coincer) ;
   - **rétrécissements** : la piste se resserre à 5,8 m, avant l'Accueil et avant la Carrière ;
   - **tremplin** avant les Succès : un muret de 60 cm le suit, il faut arriver assez vite pour passer par-dessus ;
-  - **barres tournantes** : un bras de 9,6 m qui tourne autour d'un poteau, avant l'Autel et avant le Cookie ; on passe d'un côté ou de l'autre du poteau, quand le bras est dans l'axe.
+  - **barres tournantes** : un bras de 9,6 m qui tourne autour d'un poteau, avant l'Autel (la seconde, avant le Cookie, a disparu avec le parcours aérien) ; on passe d'un côté ou de l'autre du poteau, quand le bras est dans l'axe.
 
   Les obstacles mobiles ne dépendent que du chrono de la course : ils sont à la même place à la même image, donc un movie se rejoue à l'identique.
 
@@ -79,8 +78,8 @@ Circuit 0 → 7 → *sortie* → **viaduc** → Bowling → Accueil → Toilette
 - Le compteur affiche `portes franchies / 20` et, dans l'éditeur, le nom de la prochaine porte.
 - En eau profonde, la voiture est replacée devant la dernière porte franchie.
 - Le classement en ligne et le succès « circuit rapide » restent réservés au Circuit.
-- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:18.350**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
-- Les movies du Grand tour des versions 1.3 à 1.7.0 (anciens tracés) ne se rejouent plus : l'éditeur prévient à l'ouverture.
+- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:29.883**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
+- Les movies du Grand tour des versions 1.3 à 1.7.1 (anciens tracés) ne se rejouent plus : l'éditeur prévient à l'ouverture.
 
 ## L'éditeur TAS
 
@@ -148,7 +147,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ```
 
 - `course` : `"circuit"` ou `"tour"` (absent = circuit, pour les anciens movies).
-- `track` : version du tracé du Grand tour (`7` = depuis 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
+- `track` : version du tracé du Grand tour (`8` = parcours aérien, depuis 1.8.0 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
 - Version 2 : l'entrée 0 est celle de l'image du départ. Les movies en version 1 (éditeur 1.1.0) restent lisibles : une image neutre est ajoutée au début à l'ouverture, pour garder le même timing.
 - `gaz` : -1 à 1.
 - `direction` : -1 à 1 ; **+1 = gauche**, -1 = droite (convention du jeu).
@@ -191,11 +190,11 @@ node drive-obstacles.mjs           # idem, avec obstacles : devant chaque obstac
 node verify.mjs <movie.json>        # relecture dans une instance neuve → même temps ?
 ```
 
-Viaduc (1.7.0) : `viaduct.py` repart de la piste de l'île de la 1.6 (`base-tour-1.6.json`) et remplace son début par le viaduc décrit dans `viaduc.json` (points de passage `[x, z, hauteur]`, raccords `from`/`to` sur l'ancienne piste). Il écrit `sources/data/grandTour.js`, avec une hauteur par point et des barrières en `[x, z, hauteur]`. `plan2.py image.png` dessine le plan (couleur = hauteur).
+Parcours aérien (1.8.0) : `aerial.py` repart de la piste de l'île de la 1.6 (`base-tour-1.6.json`), garde le tour au sol jusqu'aux Projets (`fromIndex`) puis ajoute le parcours décrit dans `aerien.json` : points de passage `[x, z, hauteur]`, arrivée `end`, saut (`jump` : position, longueur du trou, élan, réception), virages relevés (`bankMax`, `bankGain`), portes en hauteur (`gates`) et murs qui ferment le circuit (`closures`). Il écrit `sources/data/grandTour.js` : hauteur et relevé par point, trou du saut, portes avec leur hauteur. `plan2.py image.png` dessine le plan (couleur = hauteur). L'ancien `viaduct.py` (1.7) reste pour mémoire.
 
 ```bash
-FOLIO_SRC=../../../folio-2025 python3 viaduct.py viaduc.json   # → sources/data/grandTour.js
-python3 plan2.py plan.png                                       # plan de contrôle
+FOLIO_SRC=../../../folio-2025 python3 aerial.py aerien.json   # → sources/data/grandTour.js
+python3 plan2.py plan.png                                     # plan de contrôle
 ```
 
 `waypoints_b.json` donne l'ordre et la position approximative des portes ; `TRACK_WIDTH` règle la largeur (12 m). `track_b.py` signale les bords qui croisent une barrière du circuit, les passages de piste trop proches et l'eau profonde. Les scripts cherchent le jeu compilé dans `../folio-2025/dist` (à côté du dossier BSRace) ; sinon, indiquez-le avec `FOLIO_DIST=…` (et `FOLIO_SRC=…` pour les sources).

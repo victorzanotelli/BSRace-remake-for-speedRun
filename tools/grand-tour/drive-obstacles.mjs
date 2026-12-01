@@ -2,7 +2,7 @@
 import { launch } from './runner.mjs'
 import fs from 'node:fs'
 const { path, gateIdx, clear, res: RES, half, N } = JSON.parse(fs.readFileSync('path.json'))
-const opts = { look: Number(process.argv[2] || 7), gain: Number(process.argv[3] || 2.2), boostAngle: Number(process.argv[4] || 0.35), corners: !process.env.NOCORNERS, maxf: Number(process.env.MAXF || 21600), trace: process.env.TRACE ? process.env.TRACE.split(',').map(Number) : null }
+const opts = { look: Number(process.argv[2] || 7), gain: Number(process.argv[3] || 2.2), boostAngle: Number(process.argv[4] || 0.35), corners: !process.env.NOCORNERS, maxf: Number(process.env.MAXF || 21600), jumpIndex: process.env.JUMP ? Number(process.env.JUMP) : null, trace: process.env.TRACE ? process.env.TRACE.split(',').map(Number) : null }
 const { newGame, close, errors } = await launch({ root: process.env.FOLIO_DIST || new URL('../../../folio-2025/dist', import.meta.url).pathname })
 const page = await newGame('tas&skip&course=tour')
 const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =>
@@ -13,6 +13,7 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
     try {
     const movie = [], events = []
     const O = c.tourObstacles, carBody = v.chassis.physical.body
+    const jumpS = opts.jumpIndex != null ? O.lengths[opts.jumpIndex] : null
     let seg = 0, stuckFrames = 0, reverse = 0, lastReached = 0, islandIdx = -1
     const total = c.checkpoints.count + 2
     // abscisse sur la piste de l'île (null hors de l'île)
@@ -31,7 +32,7 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
     // zones d'obstacles mobiles : recherche du meilleur moment de passage (essais avec savestates)
     const zones = [
         { name: 'murs', s0: O.walls[0].s - 8, s1: O.walls[O.walls.length - 1].s + 6, walls: O.walls, modes: [ 'react', 'L', 'R', 'C' ], waits: 120, waitStep: 6 },
-        ...O.bars.map((bar) => ({ name: 'barre ' + bar.s, s0: bar.s - 13, s1: bar === O.bars[O.bars.length - 1] ? O.lengths[O.lengths.length - 1] - 10 : bar.s + 9, bars: [ bar ], modes: [ 'L', 'R' ], waits: 160, waitStep: 4 })),
+        ...O.bars.map((bar) => ({ name: 'barre ' + bar.s, s0: bar.s - 13, s1: bar.s + 9, bars: [ bar ], modes: [ 'L', 'R' ], waits: 160, waitStep: 4 })),
     ]
     const offsetFor = (zone, mode, sCar) =>
     {
@@ -84,7 +85,8 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
         while(diff > Math.PI) diff -= 2 * Math.PI
         while(diff < -Math.PI) diff += 2 * Math.PI
         const cl = (x, z) => { const ix = Math.floor((x + half) / res), iz = Math.floor((z + half) / res); return ix >= 0 && iz >= 0 && ix < N && iz < N ? clear[iz * N + ix] : 0 }
-        const tight = Math.min(cl(tx, tz), cl(px, pz), cl((px + tx) / 2, (pz + tz) / 2))
+        // en hauteur, la carte des dégagements (2D, barrières du sol comprises) ne vaut pas : on se fie au tracé
+        const tight = v.position.y > 2.6 ? 8 : Math.min(cl(tx, tz), cl(px, pz), cl((px + tx) / 2, (pz + tz) / 2))
         let maxSpeed = tight < 3.2 ? 7 : tight < 4.5 ? 12 : 30
         if(opts.corners)
         {
@@ -101,7 +103,11 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
             }
         }
         if(override) maxSpeed = Math.min(maxSpeed, override.zone.bars ? 9 : 11)
-        let input = { throttle: v.speed > maxSpeed ? 0 : 1, steer: Math.max(-1, Math.min(1, -diff * opts.gain)), boost: !override && Math.abs(diff) < opts.boostAngle && gateDistance > 30 && v.speed < 28 && tight > 6, brake: v.speed > maxSpeed * 1.3, susp: null }
+        // élan du saut : plein gaz et boost sur les 45 m avant le trou
+        const toJump = jumpS === null ? Infinity : jumpS - (islandIdx >= 0 ? O.lengths[islandIdx] : -1e9)
+        const jumping = v.position.y > 2.6 && toJump > -3 && toJump < 45
+        if(jumping) maxSpeed = 30
+        let input = { throttle: v.speed > maxSpeed ? 0 : 1, steer: Math.max(-1, Math.min(1, -diff * opts.gain)), boost: jumping || (!override && v.position.y < 2.6 && Math.abs(diff) < opts.boostAngle && gateDistance > 30 && v.speed < 28 && tight > 6), brake: v.speed > maxSpeed * 1.3, susp: null }
         if(Math.abs(diff) > 0.9 && v.speed > 9) input = { ...input, throttle: 0, brake: true, boost: false }
         if(override && override.waiting) input = { ...input, throttle: 0, brake: true, boost: false }
         if(reverse > 0) { input = { throttle: -1, steer: Math.sign(diff) || 1, boost: false, brake: false, susp: null }; reverse-- }
