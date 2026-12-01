@@ -97,18 +97,42 @@ def remove_loops(p, window=40):
     while i < len(out) - 1:
         for j in range(min(len(out) - 2, i + window), i + 1, -1):
             x = seg_inter(out[i], out[i + 1], out[j], out[j + 1])
-            if x: out = out[:i + 1] + [ x ] + out[j + 1:]; break
+            # croisement en 2D seulement si les deux morceaux sont à la même hauteur (pas le pont au-dessus de la piste)
+            if x and abs((out[i][2] + out[i + 1][2]) - (out[j][2] + out[j + 1][2])) / 2 < 1.5: out = out[:i + 1] + [ x ] + out[j + 1:]; break
         i += 1
     return out
 barriers = []
-for side, line in zip((1, -1), I['barriers']):
-    idx = [ nearest(old, p) for p in line ]
-    before = [ (p[0], p[1], 0.0) for p, k in zip(line, idx) if k < iA ]
-    after = [ (p[0], p[1], 0.0) for p, k in zip(line, idx) if k > iB ]
-    mid_ = []
-    for i in range(nV0, nV1):
-        n = normal(center, i); mid_.append((center[i][0] + n[0] * SIDE * side, center[i][1] + n[1] * SIDE * side, center[i][2]))
+# barrières : de l'index R0 à R1 (sortie du circuit → après l'épingle), on reprend les bords « side » (décalage limité
+# côté intérieur des virages serrés) ; ailleurs on garde les barrières d'origine (raccords aux glissières du circuit)
+R0, R1 = CTRL.get('barrierFrom', 8), nV1 + CTRL.get('barrierAfter', 14)
+for side, line, edge in zip((1, -1), I['barriers'], (out['sideLeft'], out['sideRight'])):
+    ground_idx = [ i for i in range(len(center)) if center[i][2] < 0.5 ]
+    idx = [ min(ground_idx, key=lambda i: math.dist(center[i][:2], p)) for p in line ]
+    before = [ (p[0], p[1], 0.0) for p, k in zip(line, idx) if k < R0 ]
+    after = [ (p[0], p[1], 0.0) for p, k in zip(line, idx) if k > R1 ]
+    mid_ = [ [ edge[i][0], edge[i][1], center[i][2] ] for i in range(R0, R1 + 1) ]
+    # raccord progressif (6 m) avec les barrières gardées : pas de marche
+    for ref, ends in ((before[-1] if before else None, range(0, 6)), (after[0] if after else None, range(len(mid_) - 1, len(mid_) - 7, -1))):
+        if not ref: continue
+        k0 = ends[0]; dx, dz = ref[0] - mid_[k0][0], ref[1] - mid_[k0][1]
+        for n, k in enumerate(ends):
+            w = 1 - n / 6
+            mid_[k][0] += dx * w; mid_[k][1] += dz * w
+    mid_ = [ tuple(p) for p in mid_ ]
     barriers.append([ [ round(x, 2), round(z, 2), round(h, 2) ] for x, z, h in remove_loops(before + mid_ + after) ])
+# murs qui ferment le circuit pendant le Grand tour (après l'ouverture de sortie, avant l'ouverture d'entrée)
+for wall in CTRL.get('closures', []):
+    (ax, az), (bx, bz) = wall; n = max(2, int(math.dist(wall[0], wall[1]) / 1.0))
+    barriers.append([ [ round(ax + (bx - ax) * k / n, 2), round(az + (bz - az) * k / n, 2), 0.0 ] for k in range(n + 1) ])
+# contrôle : barrières de tronçons différents trop proches (même hauteur)
+close = []
+for a_, A_ in enumerate(barriers[:2]):
+    for b_, B_ in enumerate(barriers[:2]):
+        for i in range(0, len(A_), 2):
+            for j in range(0, len(B_), 2):
+                if (a_ == b_ and abs(i - j) < 30) or abs(A_[i][2] - B_[j][2]) > 2.5: continue
+                if math.dist(A_[i][:2], B_[j][:2]) < 1.5: close.append((a_, i, b_, j, A_[i][:2]))
+print('barrières trop proches :', len(close), close[:6])
 # portes : le Bowling avance après l'épingle ; les autres gardent leur place (indices décalés)
 gates = []
 for g in BASE['gates']:
