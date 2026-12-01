@@ -51,6 +51,7 @@ Circuit 0 → 7 → *sortie* → Bowling → Accueil → Toilettes → Succès �
 
 ![Parcours aérien](docs/grand-tour-aerien.png)
 
+- **Caméra 1.8.1** : pendant le Grand tour, la caméra suit aussi la hauteur de la voiture et recule de 1,4 m par mètre de hauteur (jusqu'à environ +14 m de recul à 10 m de haut). Les ponts sont masqués par tronçon, dès qu'un tronçon passe entre la voiture et la caméra. Seul le tablier disparaît ; les piliers restent.
 - **Retouches 1.7.1** (retours des testeurs) :
   - pendant le Grand tour, le circuit est **fermé par une barrière** après l'ouverture de sortie et sur la diagonale avant la ligne droite d'arrivée : plus de raccourci par la route du circuit ;
   - murs oscillants moins amples, touches d'origine (flèches, Maj…) toujours actives.
