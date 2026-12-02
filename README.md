@@ -34,10 +34,17 @@ Options : `--tas` (ouvrir directement l'éditeur), `--debug` (panneau de réglag
 ### Circuit
 La course d'origine : 8 portes, 1 tour, sur la route du circuit avec ses barrières. Point de départ : « Start race! ».
 
-### Grand tour (tracé B, depuis 1.5.0)
-Un tour complet du **circuit, avec ses barrières** (portes 0 à 7). Juste après la porte 7, une **ouverture dans la barrière** mène à une **piste de l'île bordée de barrières**, avec route et vibreurs, qui passe par une porte par zone. Une seconde ouverture, juste avant la ligne, ramène sur le circuit pour l'arrivée :
+**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (lèvre à 3,2 m, profil courbe). Avec assez d'élan, environ 15 m/s (boost conseillé), la voiture atterrit sur une **route aérienne sans barrières**. Elle fait le tour de l'extérieur du circuit, par l'ouest puis le nord, jusqu'à 12 m de haut, avec des virages relevés. Elle repasse ensuite au-dessus du tremplin et **s'arrête net** : la voiture retombe dans la ligne droite d'en face, comme après un saut.
+- La **porte « Boucle »**, au sommet, est **obligatoire**. Trop lent, on tombe entre le tremplin et la réception, on reste sous la boucle et il faut refaire un tour d'élan.
+- Chute de la boucle sur le hors-piste : retour à la dernière porte. Chute sur la route du circuit : on continue.
+- Les glissières du circuit ont un mur invisible de 20 m de haut. Sous la boucle, il est abaissé à 0,8 m sous le tablier.
 
-Circuit 0 → 7 → *sortie* → Bowling → Accueil → Toilettes → Succès → Autel → Coulisses → Social → Carrière → Projets → **parcours aérien** (Envol → Saut → Falaise → Plongeon) → **arrivée sur la ligne de départ**.
+![Boucle du tremplin](docs/boucle-tremplin.png)
+
+### Grand tour (tracé B, depuis 1.5.0)
+Un tour complet du **circuit, avec ses barrières** (portes 0 à 7, et la porte Boucle depuis 1.9.0). Juste après la porte 7, une **ouverture dans la barrière** mène à une **piste de l'île bordée de barrières**, avec route et vibreurs, qui passe par une porte par zone. Une seconde ouverture, juste avant la ligne, ramène sur le circuit pour l'arrivée :
+
+Circuit 0 → 5 → **Boucle** → 6 → 7 → *sortie* → Bowling → Accueil → Toilettes → Succès → Autel → Coulisses → Social → Carrière → Projets → **parcours aérien** (Envol → Saut → Falaise → Plongeon) → **arrivée sur la ligne de départ**.
 
 ![Tracé B](docs/grand-tour-trace-b.png)
 
@@ -79,7 +86,7 @@ Circuit 0 → 7 → *sortie* → Bowling → Accueil → Toilettes → Succès �
 - Le compteur affiche `portes franchies / 20` et, dans l'éditeur, le nom de la prochaine porte.
 - En eau profonde, la voiture est replacée devant la dernière porte franchie.
 - Le classement en ligne et le succès « circuit rapide » restent réservés au Circuit.
-- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:29.883**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
+- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:31.350**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
 - Les movies du Grand tour des versions 1.3 à 1.7.1 (anciens tracés) ne se rejouent plus : l'éditeur prévient à l'ouverture.
 
 ## L'éditeur TAS
@@ -148,7 +155,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ```
 
 - `course` : `"circuit"` ou `"tour"` (absent = circuit, pour les anciens movies).
-- `track` : version du tracé du Grand tour (`8` = parcours aérien, depuis 1.8.0 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
+- `track` : version du tracé (Circuit : `2` = boucle du tremplin, depuis 1.9.0, sans champ avant. Grand tour : `9` = boucle du tremplin, depuis 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
 - Version 2 : l'entrée 0 est celle de l'image du départ. Les movies en version 1 (éditeur 1.1.0) restent lisibles : une image neutre est ajoutée au début à l'ouverture, pour garder le même timing.
 - `gaz` : -1 à 1.
 - `direction` : -1 à 1 ; **+1 = gauche**, -1 = droite (convention du jeu).
@@ -203,6 +210,13 @@ python3 plan2.py plan.png                                     # plan de contrôl
 Les obstacles sont décrits en tête de `sources/Game/World/TourObstacles.js` (abscisse le long de la piste de l'île, en mètres).
 
 Attention : modifier la piste ou les obstacles rend les movies Grand tour existants invalides (pensez à augmenter `TRACKS.tour` dans `TasEditor.js`). La version livrée est celle de `sources/data/grandTour.js`.
+
+### Boucle du tremplin (`tools/grand-tour/`)
+`loop.json` décrit la boucle : points de passage `[x, z, hauteur]`, tremplin (`kicker` : position, longueur, hauteur de la lèvre, angle de sortie), porte, relevé des virages. `loop_gen.py` écrit `sources/data/circuitLoop.js` et `loop.py loop.json plan.png` dessine le plan. Tests : `loop-launch.mjs` (lancers au tremplin selon l'élan) et `loop-ride.mjs` (tour de la boucle jusqu'au saut de sortie).
+
+```bash
+FOLIO_SRC=../../../folio-2025 python3 loop_gen.py loop.json
+```
 
 ## Licences
 

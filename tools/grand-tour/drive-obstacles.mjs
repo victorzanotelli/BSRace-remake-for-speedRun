@@ -19,7 +19,7 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
     // abscisse sur la piste de l'île (null hors de l'île)
     const islandS = () =>
     {
-        if(c.checkpoints.reachedCount < 8) return null
+        if(c.checkpoints.reachedCount < 9) return null
         const px = v.position.x, pz = v.position.z
         let best = -1, bestD = Infinity
         const from = islandIdx < 0 ? 0 : Math.max(0, islandIdx - 5), to = islandIdx < 0 ? O.centers.length : Math.min(O.centers.length, islandIdx + 30)
@@ -107,7 +107,10 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
         const toJump = jumpS === null ? Infinity : jumpS - (islandIdx >= 0 ? O.lengths[islandIdx] : -1e9)
         const jumping = v.position.y > 2.6 && toJump > -3 && toJump < 45
         if(jumping) maxSpeed = 30
-        let input = { throttle: v.speed > maxSpeed ? 0 : 1, steer: Math.max(-1, Math.min(1, -diff * opts.gain)), boost: jumping || (!override && v.position.y < 2.6 && Math.abs(diff) < opts.boostAngle && gateDistance > 30 && v.speed < 28 && tight > 6), brake: v.speed > maxSpeed * 1.3, susp: null }
+        // élan du tremplin de la boucle (porte visée : Boucle) : plein gaz et boost dans la colonne
+        const kicking = c.checkpoints.reachedCount === 6 && v.position.y < 4.6 && px > -46 && px < -30 && pz > -90 && pz < -33
+        if(kicking) maxSpeed = 40
+        let input = { throttle: v.speed > maxSpeed ? 0 : 1, steer: Math.max(-1, Math.min(1, -diff * opts.gain)), boost: jumping || kicking || (!override && v.position.y < 2.6 && Math.abs(diff) < opts.boostAngle && gateDistance > 30 && v.speed < 28 && tight > 6), brake: v.speed > maxSpeed * 1.3, susp: null }
         if(Math.abs(diff) > 0.9 && v.speed > 9) input = { ...input, throttle: 0, brake: true, boost: false }
         if(override && override.waiting) input = { ...input, throttle: 0, brake: true, boost: false }
         if(reverse > 0) { input = { throttle: -1, steer: Math.sign(diff) || 1, boost: false, brake: false, susp: null }; reverse-- }
