@@ -28,9 +28,22 @@ def sc(i):
         h1=math.atan2(b[1]-a[1],b[0]-a[0]); h2=math.atan2(c[1]-b[1],c[0]-b[0])
         vals.append(((h2-h1+math.pi)%(2*math.pi)-math.pi)/(math.dist(a[:2],c[:2]) or 1))
     return max(vals,key=abs) if vals else 0
-raw=[max(-CTRL['bankMax'],min(CTRL['bankMax'],-sc(i)*CTRL['bankGain'])) for i in range(n)]
-bank=[sum(raw[max(0,i-6):i+7])/len(raw[max(0,i-6):i+7]) for i in range(n)]
-bank=[round(b*min(1,i/8,(n-1-i)/8),3) for i,b in enumerate(bank)]
+if 'bankSpeed' in CTRL:
+    # relevé vers l'intérieur : au moins bankMin partout, et dans les virages l'angle « idéal » pour bankSpeed m/s
+    # (tan θ = v² / (g R)) : plus lent, la voiture glisse vers l'intérieur et tombe
+    raw=[]
+    for i in range(n):
+        k=abs(sc(i)); ideal=6*CTRL['bankSpeed']**2*k/9.81
+        raw.append(-min(CTRL['bankMaxAbs'],max(CTRL['bankMin'],ideal)))
+    sm=[sum(raw[max(0,i-8):i+9])/len(raw[max(0,i-8):i+9]) for i in range(n)]
+    bank=[round(b*max(0,min(1,(i-CTRL.get('bankStart',0))/CTRL['bankFadeIn'],(n-1-i)/CTRL['bankFadeOut'])),3) for i,b in enumerate(sm)]
+elif 'bankConst' in CTRL:
+    # toute la voie relevée vers l'intérieur de la boucle (bord gauche plus haut), fondu au début et à la fin
+    bank=[round(CTRL['bankConst']*max(0,min(1,(i-CTRL.get('bankStart',0))/CTRL['bankFadeIn'],(n-1-i)/CTRL['bankFadeOut'])),3) for i in range(n)]
+else:
+    raw=[max(-CTRL['bankMax'],min(CTRL['bankMax'],-sc(i)*CTRL['bankGain'])) for i in range(n)]
+    bank=[sum(raw[max(0,i-6):i+7])/len(raw[max(0,i-6):i+7]) for i in range(n)]
+    bank=[round(b*min(1,i/8,(n-1-i)/8),3) for i,b in enumerate(bank)]
 slope=max(abs(C[i+3][2]-C[i][2])/3 for i in range(n-3)); rad=1/max(abs(sc(i)) for i in range(3,n-3))
 cross=[]
 for i in range(0,n,2):

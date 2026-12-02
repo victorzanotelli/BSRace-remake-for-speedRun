@@ -52,7 +52,7 @@ for i in range(4, n - 4, 10):
     if H[i] < 1.5: continue
     for e in (left[i], right[i]):
         x = C[i][0] + (e[0] - C[i][0]) * 0.75; z = C[i][1] + (e[1] - C[i][1]) * 0.75
-        pillars.append([ round(x, 2), round(z, 2), i ])   # tri dans le jeu (colliders de la route du circuit)
+        pass   # piliers non dessinés depuis 1.9.1
 # sol hors route sous la boucle (chute = retour à la dernière porte) : centres des points dont le dessous n'est pas la route
 offroad = [ 0 if on_road(C[i][0], C[i][1], 0) else 1 for i in range(n) ]
 g = CTRL['gate']; gi = min(range(n), key=lambda i: math.dist(C[i], g['at']))

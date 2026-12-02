@@ -34,10 +34,13 @@ Options : `--tas` (ouvrir directement l'éditeur), `--debug` (panneau de réglag
 ### Circuit
 La course d'origine : 8 portes, 1 tour, sur la route du circuit avec ses barrières. Point de départ : « Start race! ».
 
-**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (lèvre à 3,2 m, profil courbe). Avec assez d'élan, environ 15 m/s (boost conseillé), la voiture atterrit sur une **route aérienne sans barrières**. Elle fait le tour de l'extérieur du circuit, par l'ouest puis le nord, jusqu'à 12 m de haut, avec des virages relevés. Elle repasse ensuite au-dessus du tremplin et **s'arrête net** : la voiture retombe dans la ligne droite d'en face, comme après un saut.
-- La **porte « Boucle »**, au sommet, est **obligatoire**. Trop lent, on tombe entre le tremplin et la réception, on reste sous la boucle et il faut refaire un tour d'élan.
-- Chute de la boucle sur le hors-piste : retour à la dernière porte. Chute sur la route du circuit : on continue.
-- Les glissières du circuit ont un mur invisible de 20 m de haut. Sous la boucle, il est abaissé à 0,8 m sous le tablier.
+**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour ; retouchée en 1.9.1) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (27 m, lèvre à 3,6 m, profil courbe, sortie à 6°).
+- **Élan** : il faut environ 20 m/s à la lèvre (boost conseillé) pour franchir les **12 m de vide** et atterrir sur une **route aérienne sans barrières ni piliers**.
+- **Le tour** : la boucle fait le tour de l'extérieur du circuit, par l'ouest puis le nord, jusqu'à 12 m de haut.
+- **Sortie** : elle revient et **s'arrête net au-dessus du bout du tremplin**, à 7,6 m. La voiture repart comme après un saut.
+- **Relevé** : toute la voie penche vers l'intérieur de la boucle, d'au moins 18° et jusqu'à 36° dans les virages (l'angle idéal pour 15 m/s). Trop lent, on glisse vers l'intérieur et on tombe. À la réception, il faut freiner avant le premier virage.
+- La **porte « Boucle »**, au sommet, est **obligatoire**. Sur une chute de la boucle sur le hors-piste, on repart de la dernière porte. Sur une chute sur la route du circuit, on continue.
+- Les glissières du circuit ont un mur invisible de 20 m de haut. Sous la boucle, il est abaissé sous le tablier.
 
 ![Boucle du tremplin](docs/boucle-tremplin.png)
 
@@ -86,7 +89,7 @@ Circuit 0 → 5 → **Boucle** → 6 → 7 → *sortie* → Bowling → Accueil 
 - Le compteur affiche `portes franchies / 20` et, dans l'éditeur, le nom de la prochaine porte.
 - En eau profonde, la voiture est replacée devant la dernière porte franchie.
 - Le classement en ligne et le succès « circuit rapide » restent réservés au Circuit.
-- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:31.350**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
+- Temps de référence : `grand-tour-demo-pilote-auto.json`, un movie produit par un pilote automatique (suivi de trajectoire, avec recherche du bon moment de passage devant les murs et les barres, sans autre optimisation) : **1:39.917**. Il est battable : c'est un premier objectif et la preuve que le parcours se boucle.
 - Les movies du Grand tour des versions 1.3 à 1.7.1 (anciens tracés) ne se rejouent plus : l'éditeur prévient à l'ouverture.
 
 ## L'éditeur TAS
@@ -155,7 +158,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ```
 
 - `course` : `"circuit"` ou `"tour"` (absent = circuit, pour les anciens movies).
-- `track` : version du tracé (Circuit : `2` = boucle du tremplin, depuis 1.9.0, sans champ avant. Grand tour : `9` = boucle du tremplin, depuis 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
+- `track` : version du tracé (Circuit : `3` = boucle relevée, depuis 1.9.1 ; `2` = boucle de la 1.9.0 ; sans champ avant. Grand tour : `10` = boucle relevée, depuis 1.9.1 ; `9` = boucle de la 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
 - Version 2 : l'entrée 0 est celle de l'image du départ. Les movies en version 1 (éditeur 1.1.0) restent lisibles : une image neutre est ajoutée au début à l'ouverture, pour garder le même timing.
 - `gaz` : -1 à 1.
 - `direction` : -1 à 1 ; **+1 = gauche**, -1 = droite (convention du jeu).
