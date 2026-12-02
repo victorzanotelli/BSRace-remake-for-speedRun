@@ -108,8 +108,19 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
         const jumping = v.position.y > 2.6 && toJump > -3 && toJump < 45
         if(jumping) maxSpeed = 30
         // élan du tremplin de la boucle (porte visée : Boucle) : plein gaz et boost dans la colonne
-        const kicking = c.checkpoints.reachedCount === 6 && v.position.y < 4.6 && px > -46 && px < -30 && pz > -90 && pz < -33
-        if(kicking) maxSpeed = 40
+        const kicking = (c.checkpoints.reachedCount === 6 || c.checkpoints.reachedCount === 5) && v.position.y < 4.6 && px > -46 && px < -30 && pz > -73 && pz < -33 && v.forward.z > 0.7
+        // boucle du tremplin : relevée, il faut garder de la vitesse (sinon on glisse vers l'intérieur)
+        if(c.checkpoints.reachedCount === 6 && v.position.y > 2.6) maxSpeed = Math.max(maxSpeed, 15)
+        // réception : freiner avant le virage d'entrée de la boucle
+        if(c.checkpoints.reachedCount === 6 && v.position.y > 2.6 && pz > -26 && pz < 4 && px > -44) maxSpeed = 14
+        if(kicking)
+        {
+            maxSpeed = 40
+            let d2 = Math.atan2(12, -38 - px) - heading
+            while(d2 > Math.PI) d2 -= 2 * Math.PI
+            while(d2 < -Math.PI) d2 += 2 * Math.PI
+            diff = d2
+        }
         let input = { throttle: v.speed > maxSpeed ? 0 : 1, steer: Math.max(-1, Math.min(1, -diff * opts.gain)), boost: jumping || kicking || (!override && v.position.y < 2.6 && Math.abs(diff) < opts.boostAngle && gateDistance > 30 && v.speed < 28 && tight > 6), brake: v.speed > maxSpeed * 1.3, susp: null }
         if(Math.abs(diff) > 0.9 && v.speed > 9) input = { ...input, throttle: 0, brake: true, boost: false }
         if(override && override.waiting) input = { ...input, throttle: 0, brake: true, boost: false }
@@ -199,7 +210,7 @@ const res = await page.evaluate(({ path, gateIdx, clear, res, half, N, opts }) =
         const input = decide(f, null)
         if(globalThis.__lastP && Math.hypot(px - __lastP[0], pz - __lastP[1]) > 3) events.push(`téléporté à ${f} : (${__lastP.map(v => v.toFixed(0))}) → (${px.toFixed(0)}, ${pz.toFixed(0)})`)
         globalThis.__lastP = [ px, pz ]
-        if(globalThis.__trace && f % (__trace[2] || 60) === 0 && f > __trace[0] && f < __trace[1]) events.push(`  ${f} (${px.toFixed(1)}, ${v.position.y.toFixed(1)}, ${pz.toFixed(1)}) s ${sCar?.toFixed(0)} v ${v.speed.toFixed(1)}`)
+        if(globalThis.__trace && f % (__trace[2] || 60) === 0 && f > __trace[0] && f < __trace[1]) events.push(`  ${f} (${px.toFixed(1)}, ${v.position.y.toFixed(1)}, ${pz.toFixed(1)}) s ${sCar?.toFixed(0)} v ${v.speed.toFixed(1)} in ${JSON.stringify(movie[movie.length - 1] || {})} seg ${seg}`)
         movie.push(input)
         tas.input = input
         tas.step()
