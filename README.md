@@ -34,11 +34,11 @@ Options : `--tas` (ouvrir directement l'éditeur), `--debug` (panneau de réglag
 ### Circuit
 La course d'origine : 8 portes, 1 tour, sur la route du circuit avec ses barrières. Point de départ : « Start race! ».
 
-**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour ; retouchée en 1.9.1) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (27 m, lèvre à 3,6 m, profil courbe, sortie à 6°).
+**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour ; retouchée en 1.9.1, lissée en 1.9.2) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (27 m, lèvre à 3,6 m, profil courbe, sortie à 6°).
 - **Élan** : il faut environ 20 m/s à la lèvre (boost conseillé) pour franchir les **12 m de vide** et atterrir sur une **route aérienne sans barrières ni piliers**.
 - **Le tour** : la boucle fait le tour de l'extérieur du circuit, par l'ouest puis le nord, jusqu'à 12 m de haut.
 - **Sortie** : elle revient et **s'arrête net au-dessus du bout du tremplin**, à 7,6 m. La voiture repart comme après un saut.
-- **Relevé** : toute la voie penche vers l'intérieur de la boucle, d'au moins 18° et jusqu'à 36° dans les virages (l'angle idéal pour 15 m/s). Trop lent, on glisse vers l'intérieur et on tombe. À la réception, il faut freiner avant le premier virage.
+- **Relevé** : toute la voie penche vers l'intérieur de la boucle, de 27° à 34° au milieu (fondu à l'entrée et à la sortie). Le relevé et les hauteurs sont lissés (1.9.2) : la voiture garde ses 4 roues au sol jusqu'à environ 28 m/s. Trop vite dans un virage, elle sort par l'extérieur. À la réception, il faut freiner avant le premier virage (environ 18 m/s au plus).
 - La **porte « Boucle »**, au sommet, est **obligatoire**. Sur une chute de la boucle sur le hors-piste, on repart de la dernière porte. Sur une chute sur la route du circuit, on continue.
 - Les glissières du circuit ont un mur invisible de 20 m de haut. Sous la boucle, il est abaissé sous le tablier.
 
@@ -158,7 +158,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ```
 
 - `course` : `"circuit"` ou `"tour"` (absent = circuit, pour les anciens movies).
-- `track` : version du tracé (Circuit : `3` = boucle relevée, depuis 1.9.1 ; `2` = boucle de la 1.9.0 ; sans champ avant. Grand tour : `10` = boucle relevée, depuis 1.9.1 ; `9` = boucle de la 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
+- `track` : version du tracé (Circuit : `4` = boucle lissée, depuis 1.9.2 ; `3` = boucle relevée de la 1.9.1 ; `2` = boucle de la 1.9.0 ; sans champ avant. Grand tour : `11` = boucle lissée, depuis 1.9.2 ; `10` = boucle relevée de la 1.9.1 ; `9` = boucle de la 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
 - Version 2 : l'entrée 0 est celle de l'image du départ. Les movies en version 1 (éditeur 1.1.0) restent lisibles : une image neutre est ajoutée au début à l'ouverture, pour garder le même timing.
 - `gaz` : -1 à 1.
 - `direction` : -1 à 1 ; **+1 = gauche**, -1 = droite (convention du jeu).
@@ -215,7 +215,7 @@ Les obstacles sont décrits en tête de `sources/Game/World/TourObstacles.js` (a
 Attention : modifier la piste ou les obstacles rend les movies Grand tour existants invalides (pensez à augmenter `TRACKS.tour` dans `TasEditor.js`). La version livrée est celle de `sources/data/grandTour.js`.
 
 ### Boucle du tremplin (`tools/grand-tour/`)
-`loop.json` décrit la boucle : points de passage `[x, z, hauteur]`, tremplin (`kicker` : position, longueur, hauteur de la lèvre, angle de sortie), porte, relevé des virages. `loop_gen.py` écrit `sources/data/circuitLoop.js` et `loop.py loop.json plan.png` dessine le plan. Tests : `loop-launch.mjs` (lancers au tremplin selon l'élan) et `loop-ride.mjs` (tour de la boucle jusqu'au saut de sortie).
+`loop.json` décrit la boucle : points de passage `[x, z, hauteur]`, tremplin (`kicker` : position, longueur, hauteur de la lèvre, angle de sortie), porte, relevé des virages. `loop_gen.py` écrit `sources/data/circuitLoop.js` et `loop.py loop.json plan.png` dessine le plan. Tests : `loop-launch.mjs` (lancers au tremplin selon l'élan), `loop-ride.mjs` (tour de la boucle jusqu'au saut de sortie), `shake.mjs` (roues au sol et roulis selon la vitesse) et `kick.mjs` (collision du tremplin comparée à son profil). `loop.py` affiche aussi la vitesse au-delà de laquelle une bosse de la voie fait décoller la voiture (`smoothH`, `smoothB` : lissage des hauteurs et du relevé).
 
 ```bash
 FOLIO_SRC=../../../folio-2025 python3 loop_gen.py loop.json
