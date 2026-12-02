@@ -8,9 +8,9 @@ src = open(os.environ.get('FOLIO_SRC', os.path.join(os.path.dirname(os.path.absp
 gx, gz = [ (float(m[0]), float(m[1])) for m in re.findall(r"name: 'exit', x: ([-\d.]+), z: ([-\d.]+)", src) ][0]
 P = old['path']; gi = old['gateIdx']
 # jusqu'à la porte 7, puis jusqu'au point le plus proche de l'ouverture de sortie
-k = min(range(gi[7], gi[8]), key=lambda i: math.dist(P[i], (gx, gz)))
+k = min(range(gi[8], gi[9]), key=lambda i: math.dist(P[i], (gx, gz)))   # (porte 7 = indice 8 depuis la boucle du tremplin)
 path = P[:k] + t['center']
-gate_idx = gi[:8] + [ k + g['i'] for g in t['gates'] ]
+gate_idx = gi[:9] + [ k + g['i'] for g in t['gates'] ]
 finish = (-11.25, -0.47); last = t['center'][-1]
 steps = int(math.dist(last, finish))
 for i in range(1, steps + 1): path.append([ last[0] + (finish[0] - last[0]) * i / steps, last[1] + (finish[1] - last[1]) * i / steps ])
