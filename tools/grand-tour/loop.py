@@ -44,6 +44,34 @@ else:
     raw=[max(-CTRL['bankMax'],min(CTRL['bankMax'],-sc(i)*CTRL['bankGain'])) for i in range(n)]
     bank=[sum(raw[max(0,i-6):i+7])/len(raw[max(0,i-6):i+7]) for i in range(n)]
     bank=[round(b*min(1,i/8,(n-1-i)/8),3) for i,b in enumerate(bank)]
+# Lissage : hauteurs et relevé, pour que les bords n'aient pas de bosse qui décolle la voiture à grande vitesse
+def gauss(v, sigma, keep=0):
+    if not sigma: return v
+    r=int(3*sigma); w=[math.exp(-(k/sigma)**2/2) for k in range(-r,r+1)]; out=[]
+    for i in range(len(v)):
+        acc=tw=0
+        for k in range(-r,r+1):
+            j=min(len(v)-1,max(0,i+k)); acc+=v[j]*w[k+r]; tw+=w[k+r]
+        out.append(acc/tw)
+    return out
+for _ in range(CTRL.get('smoothPasses',1)):
+    H=gauss([c[2] for c in C], CTRL.get('smoothH',0))
+    C=[(x,z,h) for (x,z,_),h in zip(C,H)]
+    bank=[round(b,3) for b in gauss(bank, CTRL.get('smoothB',0))]
+def crest():
+    hw=6; worst=[]
+    tang=[(C[min(n-1,i+1)][0]-C[max(0,i-1)][0],C[min(n-1,i+1)][1]-C[max(0,i-1)][1]) for i in range(n)]
+    for side in (-1,0,1):
+        E=[];Y=[]
+        for i in range(n):
+            tx,tz=tang[i]; l=math.hypot(tx,tz) or 1; nx,nz=-tz/l,tx/l
+            E.append((C[i][0]+nx*hw*side,C[i][1]+nz*hw*side)); Y.append(C[i][2]+bank[i]*side)
+        for i in range(1,n-1):
+            a=math.dist(E[i-1],E[i]) or 1e-3; b=math.dist(E[i],E[i+1]) or 1e-3
+            k=((Y[i+1]-Y[i])/b-(Y[i]-Y[i-1])/a)/((a+b)/2)
+            worst.append((k,i,side))
+    worst.sort(); return worst
+cw=crest(); print('bosses (courbure verticale la plus négative : k, i, bord) :',[(round(k,4),i,s) for k,i,s in cw[:4]],'→ vitesse sans décoller ≈',round(math.sqrt(9.81/max(1e-6,-cw[0][0])),1),'m/s')
 slope=max(abs(C[i+3][2]-C[i][2])/3 for i in range(n-3)); rad=1/max(abs(sc(i)) for i in range(3,n-3))
 cross=[]
 for i in range(0,n,2):
