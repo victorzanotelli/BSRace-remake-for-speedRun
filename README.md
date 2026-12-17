@@ -34,13 +34,15 @@ Options : `--tas` (ouvrir directement l'éditeur), `--debug` (panneau de réglag
 ### Circuit
 La course d'origine : 8 portes, 1 tour, sur la route du circuit avec ses barrières. Point de départ : « Start race! ».
 
-**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour ; retouchée en 1.9.1, lissée en 1.9.2) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (27 m, lèvre à 3,6 m, profil courbe, sortie à 6°).
+**Boucle du tremplin** (depuis 1.9.0, Circuit et Grand tour ; retouchée en 1.9.1, lissée en 1.9.2, raccourcie en 1.9.3) : après la porte 5, le tremplin du jeu est remplacé par un tremplin plus long (27 m, lèvre à 3,6 m, profil courbe, sortie à 6°).
 - **Élan** : il faut environ 20 m/s à la lèvre (boost conseillé) pour franchir les **12 m de vide** et atterrir sur une **route aérienne sans barrières ni piliers**.
 - **Le tour** : la boucle fait le tour de l'extérieur du circuit, par l'ouest puis le nord, jusqu'à 12 m de haut.
-- **Sortie** : elle revient et **s'arrête net au-dessus du bout du tremplin**, à 7,6 m. La voiture repart comme après un saut.
+- **Sortie** : elle revient au-dessus du tremplin et **s'arrête net 8 m avant sa lèvre** (1.9.3), à environ 8,7 m. La voiture repart comme après un saut.
 - **Relevé** : toute la voie penche vers l'intérieur de la boucle, de 27° à 34° au milieu (fondu à l'entrée et à la sortie). Le relevé et les hauteurs sont lissés (1.9.2) : la voiture garde ses 4 roues au sol jusqu'à environ 28 m/s. Trop vite dans un virage, elle sort par l'extérieur. À la réception, il faut freiner avant le premier virage (environ 18 m/s au plus).
 - La **porte « Boucle »**, au sommet, est **obligatoire**. Sur une chute de la boucle sur le hors-piste, on repart de la dernière porte. Sur une chute sur la route du circuit, on continue.
 - Les glissières du circuit ont un mur invisible de 20 m de haut. Sous la boucle, il est abaissé sous le tablier.
+
+**Barrières lisses** (depuis 1.9.3, Circuit et Grand tour) : on peut s'appuyer sur les glissières dans les virages. Avant, leur collision était faite de morceaux de murs qui se chevauchaient en zigzag, et la voiture accrochait les arêtes entre deux morceaux : elle s'arrêtait net. Maintenant, à hauteur de carrosserie, chaque glissière est une suite de capsules couchées le long d'une ligne lissée. Deux capsules voisines se raccordent sans arête, la voiture glisse donc le long. Au-dessus, le mur invisible reste (de 1,1 à 20 m). Test : 104 glissades contre les barrières à 18 m/s, 5 fortes pertes de vitesse au lieu de 14 (dans des angles droits), aucune traversée sur 49 chocs de face à 30 m/s.
 
 ![Boucle du tremplin](docs/boucle-tremplin.png)
 
@@ -158,7 +160,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ```
 
 - `course` : `"circuit"` ou `"tour"` (absent = circuit, pour les anciens movies).
-- `track` : version du tracé (Circuit : `4` = boucle lissée, depuis 1.9.2 ; `3` = boucle relevée de la 1.9.1 ; `2` = boucle de la 1.9.0 ; sans champ avant. Grand tour : `11` = boucle lissée, depuis 1.9.2 ; `10` = boucle relevée de la 1.9.1 ; `9` = boucle de la 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
+- `track` : version du tracé (Circuit : `5` = barrières lisses et boucle raccourcie, depuis 1.9.3 ; `4` = boucle lissée de la 1.9.2 ; `3` = boucle relevée de la 1.9.1 ; `2` = boucle de la 1.9.0 ; sans champ avant. Grand tour : `12` = barrières lisses et boucle raccourcie, depuis 1.9.3 ; `11` = boucle lissée de la 1.9.2 ; `10` = boucle relevée de la 1.9.1 ; `9` = boucle de la 1.9.0 ; `8` = parcours aérien de la 1.8 ; `7` = 1.7.1 ; `6` = viaduc de la 1.7.0 ; `5` = de la 1.6.1 à la 1.6.2 (rampes du circuit solides, île nettoyée) ; `4` = tracé B avec obstacles de la 1.6.0 ; `3` = tracé B sans obstacles de la 1.5.0 ; `2` = tracé A des versions 1.4 ; absent = tracé de la 1.3.0).
 - Version 2 : l'entrée 0 est celle de l'image du départ. Les movies en version 1 (éditeur 1.1.0) restent lisibles : une image neutre est ajoutée au début à l'ouverture, pour garder le même timing.
 - `gaz` : -1 à 1.
 - `direction` : -1 à 1 ; **+1 = gauche**, -1 = droite (convention du jeu).
@@ -171,7 +173,7 @@ Le menu déroulant en haut de l'éditeur bascule entre **Circuit** et **Grand to
 ./build.sh            # clone folio-2025, applique patches/folio-2025-tas.patch, compile, emballe
 ```
 
-Le correctif `patches/folio-2025-tas.patch` ajoute `sources/Game/Tas.js` (mode déterministe, savestates), `sources/Game/TasEditor.js` (interface), `sources/Game/KeyBindings.js` (touches du jeu normal), `sources/Game/World/Flatten.js` (île aplanie), `sources/Game/World/TourObstacles.js` (obstacles de la piste de l'île) et `sources/data/grandTour.js` (portes, ouvertures et piste de l'île), modifie `World/Areas/CircuitArea.js` (deux épreuves, barrières avec ouvertures, piste de l'île), `Terrain.js` (pas d'herbe sur la piste), `World/World.js`, `World/Areas/AltarArea.js` (gouffre de l'Autel pendant une course) et `World/ExplosiveCrates.js` (caisses retirées) et quelques lignes de `index.js`, `Rendering.js` et `Game.js` (Rapier déterministe en mode TAS, fenêtre des touches). Il s'applique sur le commit indiqué dans `patches/UPSTREAM_COMMIT`.
+Le correctif `patches/folio-2025-tas.patch` ajoute `sources/Game/Tas.js` (mode déterministe, savestates), `sources/Game/TasEditor.js` (interface), `sources/Game/KeyBindings.js` (touches du jeu normal), `sources/Game/World/Flatten.js` (île aplanie), `sources/Game/World/TourObstacles.js` (obstacles de la piste de l'île) `sources/data/grandTour.js` (portes, ouvertures et piste de l'île), `World/CircuitLoop.js` et `data/circuitLoop.js` (boucle du tremplin) et `data/circuitRails.js` (barrières lisses), modifie `World/Areas/CircuitArea.js` (deux épreuves, barrières avec ouvertures, piste de l'île), `Terrain.js` (pas d'herbe sur la piste), `World/World.js`, `World/Areas/AltarArea.js` (gouffre de l'Autel pendant une course) et `World/ExplosiveCrates.js` (caisses retirées) et quelques lignes de `index.js`, `Rendering.js` et `Game.js` (Rapier déterministe en mode TAS, fenêtre des touches). Il s'applique sur le commit indiqué dans `patches/UPSTREAM_COMMIT`.
 
 Les exécutables (> 100 Mo) se publient dans les **Releases** GitHub, pas dans le dépôt.
 
@@ -219,6 +221,15 @@ Attention : modifier la piste ou les obstacles rend les movies Grand tour exista
 
 ```bash
 FOLIO_SRC=../../../folio-2025 python3 loop_gen.py loop.json
+```
+
+`exit-land.mjs` lance la voiture au bout de la sortie à plusieurs vitesses (où elle atterrit, si elle se retourne).
+
+### Barrières lisses (`tools/grand-tour/`)
+`rails_smooth.py` reconstruit les glissières du circuit en lignes continues : il suit les murs du collider d'origine (`rails-collider-origine.json`, sorti du jeu par `rails-dump.mjs` avant la 1.9.3), les lisse (sauf les vrais angles), les simplifie et note de quel côté est la route. Il écrit `sources/data/circuitRails.js`. `wall-lab.mjs` compare des glissades le long des barrières et des chocs de face.
+
+```bash
+FOLIO_SRC=../../../folio-2025 python3 rails_smooth.py rails-collider-origine.json
 ```
 
 ## Licences
